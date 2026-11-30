@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo y precios | Link 3D</title>
+<meta name="description" content="Catálogo de Link 3D: figuras articuladas, sensoriales, didácticos, bazar y llaveros impresos en 3D. Precios actualizados y pedidos por WhatsApp.">
+<style>
+:root{--ink:#0b1326;--paper:#f2f6fb;--line:#d3deeb;--mute:#445571;--blue:#1b6fe0;--accent:#2f8cff;--glow:#57a4fe}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+header{background:linear-gradient(160deg,#050b1f,var(--ink) 60%,#0d2a5c);color:#fff;padding:26px 0 22px}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(1.7rem,4.5vw,2.5rem);letter-spacing:-.02em}
+header p{margin:4px 0 0;color:#c9d7ea}
+header a{color:var(--glow);font-weight:600}
+.tools{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 0}
+.tools .wrap{display:flex;flex-direction:column;gap:10px}
+input[type=search]{width:100%;padding:11px 14px;font-size:1rem;border:2px solid var(--line);border-radius:6px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;padding:7px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;font-weight:600;font-size:.92rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+main{padding:22px 0 90px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.ph{aspect-ratio:1/1;background:#e8eef6;display:flex;align-items:center;justify-content:center;position:relative}
+.ph img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ph span{font-weight:800;color:#9db4d3;font-size:1.3rem}
+.tag{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:3px}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body h2{font-size:1rem;margin:0;line-height:1.25}
+.rubro{color:var(--mute);font-size:.85rem}
+.price{font-size:1.3rem;font-weight:800;margin-top:auto;padding-top:6px}
+.btn{display:block;text-align:center;padding:11px 12px;border-radius:6px;font-weight:700;text-decoration:none;background:var(--accent);color:var(--ink);margin-top:8px}
+.btn:hover{background:var(--glow)}
+.btn.off{background:#dfe6ef;pointer-events:none;color:var(--mute)}
+#msg{padding:30px 0;text-align:center;color:var(--mute)}
+.note{margin-top:28px;color:var(--mute);font-size:.9rem}
+.wa-float{position:fixed;right:16px;bottom:16px;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:14px 22px;margin:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Catálogo y precios</h1><p>Link 3D · Impresión 3D en Trenque Lauquen · Hacemos envíos</p></div>
+  <a href="index.html">← Volver al inicio</a>
+</div></header>
+
+<div class="tools"><div class="wrap">
+  <input type="search" id="q" placeholder="Buscar producto…" aria-label="Buscar producto">
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por rubro"></div>
+</div></div>
+
+<main><div class="wrap">
+  <div id="msg">Cargando catálogo…</div>
+  <div id="grid"></div>
+  <p class="note">Los precios pueden cambiar sin aviso. También hacemos trabajos a medida: <a href="#" data-wa-custom>consultá por WhatsApp</a>.</p>
+</div></main>
+
+<a class="btn wa-float" data-wa href="#" target="_blank" rel="noopener">WhatsApp</a>
+
+<script>
+/* ===== CONFIGURACIÓN ===== */
+const CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWDKWjD18DaBmC1TI1n7Df-f9LA0evJMOAsWyFCKk6nGsEi7OeYVq143QSFmOY4bS0BShwMPblzuOk/pub?gid=0&single=true&output=csv";
+const WHATSAPP = "5492392606423";
+/* ========================= */
+
+const wa = t => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
+document.querySelectorAll("[data-wa]").forEach(a => a.href = wa("Hola Link 3D, quiero consultar por el catálogo"));
+document.querySelector("[data-wa-custom]").href = wa("Hola Link 3D, quiero consultar por un trabajo a medida");
+
+function parseCSV(t){
+  const rows=[];let r=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){c+='"';i++} else q=false } else c+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==','){r.push(c);c=""}
+    else if(ch=='\n'||ch=='\r'){ if(ch=='\r'&&t[i+1]=='\n')i++; r.push(c);c="";rows.push(r);r=[] }
+    else c+=ch }
+  if(c||r.length){r.push(c);rows.push(r)}
+  return rows;
+}
+const esc = s => s.replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const titulo = s => s.charAt(0).toUpperCase() + s.slice(1);
+let items=[], rubro="Todos";
+
+function price(p){ const n = parseInt(String(p).replace(/\D/g,""),10); return n ? "$ " + n.toLocaleString("es-AR") : "A cotizar"; }
+
+function draw(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const list = items.filter(i => (rubro=="Todos" || i.rubro==rubro) && (!q || i.nombre.toLowerCase().includes(q)));
+  document.getElementById("msg").textContent = list.length ? "" : "No encontramos productos con esa búsqueda.";
+  document.getElementById("grid").innerHTML = list.map(i => {
+    const agotado = /agotado/i.test(i.stock);
+    const img = i.foto ? `<img src="img/${encodeURIComponent(i.foto)}" alt="${esc(i.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Link 3D'}))">` : "<span>Link 3D</span>";
+    return `<article class="card"><div class="ph">${img}${agotado?'<div class="tag">Agotado</div>':""}</div>
+      <div class="body"><h2>${esc(titulo(i.nombre))}</h2><div class="rubro">${esc(i.rubro)}</div><div class="price">${price(i.precio)}</div>
+      <a class="btn ${agotado?"off":""}" target="_blank" rel="noopener" href="${wa("Hola Link 3D, quiero consultar por: "+titulo(i.nombre))}">${agotado?"No disponible":"Pedir por WhatsApp"}</a></div></article>`;
+  }).join("");
+}
+
+function chips(){
+  const rs = ["Todos", ...new Set(items.map(i => i.rubro).filter(Boolean))];
+  const box = document.getElementById("chips");
+  box.innerHTML = rs.map(r => `<button class="chip" aria-pressed="${r==rubro}">${esc(r)}</button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { rubro = b.textContent; chips(); draw(); });
+}
+
+fetch(CSV).then(r => { if(!r.ok) throw 0; return r.text(); }).then(t => {
+  const rows = parseCSV(t); const h = rows.shift().map(x => x.trim().toLowerCase());
+  const k = n => h.indexOf(n);
+  items = rows.map(r => ({nombre:(r[k("producto")]||"").trim(), rubro:(r[k("rubro")]||"").trim(), precio:r[k("precio")]||"", foto:(r[k("foto")]||"").trim(), stock:(r[k("stock")]||"").trim()}))
+    .filter(i => i.nombre && !/oculto/i.test(i.stock));
+  chips(); draw();
+}).catch(() => {
+  document.getElementById("msg").innerHTML = 'No pudimos cargar el catálogo en este momento. <a href="' + wa("Hola Link 3D, quiero consultar precios") + '">Consultá los precios por WhatsApp</a>.';
+});
+document.getElementById("q").addEventListener("input", draw);
+</script>
+</body>
+</html>
